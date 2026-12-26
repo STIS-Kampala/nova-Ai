@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+@theme {
+  --color-page: #f3f6f4;
+  --color-card: #ffffff;
+  --color-ink: #13211b;
+  --color-soft: #52635b;
+  --color-line: #d9e1dc;
+  --color-field: #7f9088;
+  --color-nova: #0e5c47;
+  --color-nova-dark: #0a4636;
+  --color-nova-wash: #e3f0ea;
+  /* Marigold means one thing everywhere: this is waiting for the owner's decision. */
+  --color-wait: #f0a62f;
+  --color-wait-wash: #fff4de;
+  --color-wait-ink: #704300;
+  --color-bad: #b3261e;
+  --color-bad-wash: #fcebea;
+  --color-data: #257de0;
+  --font-sans: var(--font-body), sans-serif;
+  --font-display: var(--font-heading), var(--font-body), sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-data);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body {
+    background: white;
+  }
+}
