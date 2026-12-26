@@ -8,6 +8,7 @@ import pytest
 from conftest import Account, photo_bytes
 
 from app.ai.store_builder import readable_with_white
+from app.config import Settings
 from app.models import AssistantMessage, User
 
 LISTING = {
@@ -264,6 +265,7 @@ def test_support_only_shows_an_order_with_the_right_phone(shop, shopper, fake_ai
     wrong, right = (json.loads(body(fake_ai.requests[n])["input"][-1]["output"]) for n in (1, 3))
     assert "error" in wrong
     assert right["status"] == "new"
+    assert right["tracking_page"] == f"/ar/track/{order['public_token']}"
     assert used(shop) == 0
 
 
@@ -296,3 +298,8 @@ def test_campaign_draft_budget_adds_up(shop, fake_ai):
     campaign = shop.ok("POST", f"{shop.path}/campaigns/draft", json=draft)
     assert campaign["status"] == "draft"
     assert sum(ad["budget_percent"] for ad in campaign["ads"]) == 100
+
+
+def test_a_password_pasted_as_the_key_is_never_used():
+    assert Settings(openai_api_key="my-password-123").openai_api_key == ""
+    assert Settings(openai_api_key=" sk-example\n").openai_api_key == "sk-example"
