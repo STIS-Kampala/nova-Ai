@@ -43,6 +43,7 @@ const MESSAGES: Record<string, [string, string]> = {
   login_required: ["سجّل الدخول الأول.", "Please log in first."],
   wrong_login: ["البريد أو كلمة السر غير صحيحة.", "Wrong email or password."],
   email_taken: ["البريد ده له حساب بالفعل. سجّل الدخول.", "This email already has an account. Log in instead."],
+  wrong_signup_code: ["كود التسجيل غير صحيح. اطلبه من صاحب الموقع.", "That sign-up code is not right. Ask the site's owner for it."],
   too_many_attempts: ["محاولات كتير. استنى ربع ساعة وحاول تاني.", "Too many attempts. Wait 15 minutes and try again."],
   not_found: ["مش موجود، أو ليس لديك صلاحية.", "Not found, or you do not have access."],
   ai_not_configured: ["الذكاء الاصطناعي لسه مش متوصل على الخادم. تقدر تكمل يدوي.", "AI is not connected on this server yet. You can continue by hand."],

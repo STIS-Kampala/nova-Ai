@@ -9,6 +9,7 @@ import { useLang, useT } from "@/lib/i18n";
 import { needsReply } from "@/lib/labels";
 import { egp, pick } from "@/lib/lang";
 import type { Chat } from "@/lib/types";
+import { LinkedText } from "../linked-text";
 import { ErrorNote, Input, Picture } from "../ui";
 import { useShop } from "./shop-context";
 
@@ -80,7 +81,7 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
         </li>
         {chat?.messages.map((message) => (
           <li key={message.id} className={`w-fit max-w-[85%] rounded-xl px-3 py-2 ${message.role === "customer" ? "ms-auto bg-(--color-brand) text-(--color-on-brand)" : "bg-page"}`}>
-            <p dir="auto" className="break-words whitespace-pre-wrap"><Linked text={message.text} /></p>
+            <p dir="auto" className="break-words whitespace-pre-wrap"><LinkedText text={message.text} /></p>
             {message.product_ids.map((id) => {
               const product = shop.products.find((item) => item.id === id);
               return (
@@ -109,13 +110,5 @@ function ChatWindow({ onClose }: { onClose: () => void }) {
         </div>
       </form>
     </section>
-  );
-}
-
-/** Turns this site's own order-tracking links into real links. Other addresses stay plain text. */
-function Linked({ text }: { text: string }) {
-  const own = `${window.location.origin}/`;
-  return text.split(/(https?:\/\/[^\s)]+)/).map((part, index) =>
-    part.startsWith(own) ? <a key={index} href={part} className="break-all underline">{part}</a> : part,
   );
 }

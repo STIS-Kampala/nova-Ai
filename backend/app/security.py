@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.config import settings
 from app.db import now
 from app.models import LoginSession, User
+from app.turns import heavy_work
 
 COOKIE = "nova_session"
 SESSION_LENGTH = timedelta(days=30)
@@ -20,13 +21,15 @@ _DUMMY_HASH = _hasher.hash("no such user")
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with heavy_work:
+        return _hasher.hash(password)
 
 
 def check_password(user: User | None, password: str) -> bool:
     # Hashing even for unknown emails keeps response time from revealing who has an account.
     try:
-        _hasher.verify(user.password_hash if user else _DUMMY_HASH, password)
+        with heavy_work:
+            _hasher.verify(user.password_hash if user else _DUMMY_HASH, password)
     except (VerificationError, InvalidHashError):
         return False
     return user is not None
@@ -51,7 +54,7 @@ def start_session(db: Session, user: User, response: Response) -> None:
         max_age=int(SESSION_LENGTH.total_seconds()),
         httponly=True,
         samesite="lax",
-        secure=settings.cookie_secure,
+        secure=settings.secure_cookies,
     )
 
 
@@ -59,7 +62,7 @@ def end_session(db: Session, token: str | None, response: Response) -> None:
     if token:
         db.execute(delete(LoginSession).where(LoginSession.token_hash == _hash_token(token)))
         db.commit()
-    response.delete_cookie(COOKIE, httponly=True, samesite="lax", secure=settings.cookie_secure)
+    response.delete_cookie(COOKIE, httponly=True, samesite="lax", secure=settings.secure_cookies)
 
 
 def user_from_token(db: Session, token: str | None) -> User | None:

@@ -7,10 +7,12 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.errors import AppError
 from app.models import Product, ProductImage, Store
+from app.turns import heavy_work
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-MAX_PIXELS = 50_000_000
+MAX_PIXELS = 25_000_000
 SIZES = {"full": 2048, "small": 640}
+LARGEST = (SIZES["full"], SIZES["full"])
 
 
 def image_path(image_id: str, size: str = "full") -> Path:
@@ -19,21 +21,30 @@ def image_path(image_id: str, size: str = "full") -> Path:
 
 def write_files(image_id: str, data: bytes) -> None:
     """Re-encode to JPEG. This also drops hidden metadata such as the GPS position."""
+    with heavy_work:
+        picture = _open_shrunk(data)
+        flat = Image.new("RGB", picture.size, "white")
+        flat.paste(picture, mask=picture.getchannel("A"))
+        settings.media_dir.mkdir(parents=True, exist_ok=True)
+        for size, longest_side in SIZES.items():
+            flat.thumbnail((longest_side, longest_side))
+            flat.save(image_path(image_id, size), "JPEG", quality=88)
+
+
+def _open_shrunk(data: bytes) -> Image.Image:
     try:
         with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as source:
+            # Reads a large JPEG at a half, a quarter or an eighth of its size, never below
+            # LARGEST. The other formats have no such shortcut and always open in full.
+            source.draft(None, LARGEST)
             if source.width * source.height > MAX_PIXELS:
                 raise AppError(413, "image_too_large", "The photo has too many pixels")
-            picture = ImageOps.exif_transpose(source).convert("RGBA")
+            can_shrink = source.mode in ("RGB", "RGBA", "L", "CMYK")
+            picture = source if can_shrink else source.convert("RGBA")
+            picture.thumbnail(LARGEST)
+            return ImageOps.exif_transpose(picture).convert("RGBA")
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
         raise AppError(422, "image_unreadable", "Use a JPEG, PNG or WebP photo") from None
-
-    flat = Image.new("RGB", picture.size, "white")
-    flat.paste(picture, mask=picture.getchannel("A"))
-    settings.media_dir.mkdir(parents=True, exist_ok=True)
-    for size, longest_side in SIZES.items():
-        copy = flat.copy()
-        copy.thumbnail((longest_side, longest_side))
-        copy.save(image_path(image_id, size), "JPEG", quality=88)
 
 
 def save_upload(db: Session, store: Store, product: Product | None, data: bytes) -> ProductImage:

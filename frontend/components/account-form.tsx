@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSWRConfig } from "swr";
 import { api } from "@/lib/api";
-import { formValues, useAction } from "@/lib/hooks";
+import { formValues, useAction, useGet } from "@/lib/hooks";
 import { useLang, useT } from "@/lib/i18n";
 import type { Me } from "@/lib/types";
 import { Button, Card, ErrorNote, Field, Input, LanguageSwitch, Logo, Select } from "./ui";
@@ -17,6 +17,7 @@ export function AccountForm({ mode }: { mode: "login" | "signup" }) {
   const { mutate } = useSWRConfig();
   const { busy, error, run } = useAction();
   const isSignup = mode === "signup";
+  const { data: rules } = useGet<{ needs_code: boolean }>(isSignup ? "/auth/signup" : null);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -70,6 +71,14 @@ export function AccountForm({ mode }: { mode: "login" | "signup" }) {
               required
             />
           </Field>
+          {rules?.needs_code && (
+            <Field
+              label={t("كود التسجيل", "Sign-up code")}
+              hint={t("الموقع في مرحلة التجربة. اطلب الكود من صاحبه.", "This site is being tested. Ask its owner for the code.")}
+            >
+              <Input name="code" dir="ltr" autoComplete="off" required maxLength={100} />
+            </Field>
+          )}
           <Button type="submit" busy={busy !== ""} className="w-full">
             {isSignup ? t("إنشاء الحساب", "Create account") : t("دخول", "Log in")}
           </Button>

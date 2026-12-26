@@ -19,7 +19,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const isArabic = (await params).lang === "ar";
   return {
-    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+    // Render fills in RENDER_EXTERNAL_URL by itself. SITE_URL is for your own domain.
+    metadataBase: new URL(
+      process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:3000",
+    ),
     title: { default: "Nova", template: "%s · Nova" },
     description: isArabic
       ? "متجر إلكتروني لمصر بمساعد ذكي يجهّز الشغل، وأنت توافق."

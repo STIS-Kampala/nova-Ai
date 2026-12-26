@@ -33,6 +33,30 @@ Without `DATABASE_URL` the data goes into a SQLite file. Use PostgreSQL for anyt
 Set `OPENAI_API_KEY` in `backend/.env` to turn the AI on. Without it, everything can still be done
 by hand.
 
+## Put it online
+
+[`render.yaml`](render.yaml) sets up everything on [Render](https://render.com): the site, the API, a
+PostgreSQL database and a disk for photos. At December 2026 prices that is about $21 a month: $7 for
+each of the two services, $6 for the database and under $1 for storage.
+
+1. Create a Render account, connect it to GitHub and give it access to this repository.
+2. In the Render dashboard choose **New > Blueprint**, then **Connect** next to this repository.
+3. Fill in the two values it asks for:
+   - `SIGNUP_CODE`: a code you make up. Only people who know it can create accounts, so strangers
+     cannot use up your OpenAI balance. Leave it out only when you want anyone to join.
+   - `OPENAI_API_KEY`: your key, starting with `sk-`. To begin without AI, type `none`.
+4. Choose **Deploy Blueprint** and wait until all three parts are ready.
+5. Open the address shown on the `nova-site` page.
+
+After that:
+
+- Both values can be changed on the **Environment** page of `nova-api`.
+- Every change that reaches `main` goes online by itself. The API is away for a few seconds each time.
+- For your own domain, add it under **Settings > Custom Domains** of `nova-site`, then set `SITE_URL`
+  to its full https address on that service's **Environment** page. Shared links use it.
+- Render can bring the database back to any moment in the past 3 days, and the photo disk back to a
+  daily copy from the past 7.
+
 ## Checks
 
 ```bash
@@ -88,8 +112,10 @@ Set `TEST_DATABASE_URL` to an **empty** PostgreSQL database to run the tests the
 - **Have a lawyer check** the return periods (14 days for any reason, 30 if faulty), the goods that
   are excluded, distance-selling duties, and Egypt's data protection law.
 - **Starting costs are guesses.** Courier cost, refusal rate and margin in Settings are placeholders.
-- **Serve it over HTTPS** and set `SITE_URL` to match, so login cookies are marked secure.
-- **Photos are on the server's disk** (`backend/media`). Back it up, or move it to S3-type storage.
+- **Set a monthly budget in your OpenAI account.** The credits here limit each merchant, not the total.
+- **Anywhere but Render,** serve the site over https, and set `SECURE_COOKIES=true` for the backend
+  and `SITE_URL` for the frontend.
+- **Photos are on the server's disk.** S3-type storage comes before a second server.
 - **Run one backend process.** The login limit is counted in memory, and background photo jobs stop
   if the server restarts. Redis and a job queue come before a second process.
 - **There is no password reset or email** yet.

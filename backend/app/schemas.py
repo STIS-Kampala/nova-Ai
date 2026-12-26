@@ -64,6 +64,7 @@ class SignupIn(BaseModel):
     name: Text(120, 1)
     password: Annotated[str, Field(min_length=8, max_length=128)]
     role: Literal["merchant", "supplier"] = "merchant"
+    code: Text(100) = ""
 
 
 class LoginIn(BaseModel):

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LinkedText } from "@/components/linked-text";
 import { Badge, Button, Card, Empty, ErrorNote, Loading, PageTitle, TextArea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAction, useGet, useStorePath } from "@/lib/hooks";
@@ -69,7 +70,7 @@ function Conversation({ chat, path, onChange }: { chat: Chat; path: string; onCh
         {chat.messages.map((message) => (
           <li key={message.id} className={`w-fit max-w-[85%] rounded-xl px-4 py-2 ${message.role === "customer" ? "bg-page" : "ms-auto bg-nova-wash"}`}>
             <span className="text-sm text-soft">{names[message.role]}</span>
-            <p dir="auto" className="whitespace-pre-wrap">{message.text}</p>
+            <p dir="auto" className="whitespace-pre-wrap"><LinkedText text={message.text} /></p>
           </li>
         ))}
       </ul>
