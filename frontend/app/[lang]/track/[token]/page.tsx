@@ -4,6 +4,8 @@ import { OrderTracker } from "@/components/shop/order-tracker";
 import { Loading } from "@/components/ui";
 import { getTrackedOrder } from "@/lib/server";
 
+export const instant = true;
+
 type Props = PageProps<"/[lang]/track/[token]">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

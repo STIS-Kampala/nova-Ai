@@ -5,6 +5,8 @@ import { Empty, Loading } from "@/components/ui";
 import { type Lang, pick } from "@/lib/lang";
 import { getShop } from "@/lib/server";
 
+export const instant = true;
+
 type Props = PageProps<"/[lang]/s/[slug]">;
 
 export default function ShopPage(props: Props) {

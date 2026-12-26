@@ -12,8 +12,13 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/", destination: "/ar", permanent: false }];
   },
-  // AI requests can take a couple of minutes; the default limit is 30 seconds.
-  experimental: { proxyTimeout: 200_000 },
+  experimental: {
+    // AI requests can take a couple of minutes; the default limit is 30 seconds.
+    proxyTimeout: 200_000,
+    // Only check pages that say `instant = true`: the public shop. The dashboard waits for the
+    // login check in the browser, so Next cannot see those pages ahead of time.
+    instantInsights: { validationLevel: "manual-warning" },
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -8,6 +8,8 @@ import { Loading } from "@/components/ui";
 import { type Lang, egp, pick } from "@/lib/lang";
 import { getShop } from "@/lib/server";
 
+export const instant = true;
+
 type Props = PageProps<"/[lang]/s/[slug]/p/[productId]">;
 
 async function find(params: Props["params"]) {

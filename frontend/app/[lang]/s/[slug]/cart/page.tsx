@@ -3,6 +3,8 @@ import { Checkout } from "@/components/shop/checkout";
 import { Loading } from "@/components/ui";
 import { getGovernorates } from "@/lib/server";
 
+export const instant = true;
+
 export const metadata = { robots: { index: false } };
 
 export default function CartPage() {
