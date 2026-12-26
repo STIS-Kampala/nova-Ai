@@ -48,7 +48,7 @@ const MESSAGES: Record<string, [string, string]> = {
   not_found: ["مش موجود، أو ليس لديك صلاحية.", "Not found, or you do not have access."],
   ai_not_configured: ["الذكاء الاصطناعي لسه مش متوصل على الخادم. تقدر تكمل يدوي.", "AI is not connected on this server yet. You can continue by hand."],
   ai_key_rejected: ["مزود الذكاء الاصطناعي رفض مفتاح الخادم. لازم مسؤول النظام يغيّره.", "The AI provider rejected this server's key. The administrator needs to replace it."],
-  ai_no_balance: ["رصيد حساب الذكاء الاصطناعي خلص عند المزود.", "The server's AI account has run out of balance."],
+  ai_no_balance: ["حساب OpenAI الخاص بالموقع رصيده خلص أو وصل لحد الإنفاق. لازم صاحب الموقع يشحنه.", "This site's OpenAI account is out of credit or at its spending limit. The site's owner needs to top it up."],
   ai_busy: ["خدمة الذكاء الاصطناعي مشغولة. حاول بعد دقيقة.", "The AI service is busy. Try again in a minute."],
   ai_unreachable: ["خدمة الذكاء الاصطناعي لم ترد. حاول تاني.", "The AI service did not respond. Try again."],
   ai_failed: ["الذكاء الاصطناعي لم يكمل الطلب. حاول تاني.", "The AI could not complete this. Try again."],

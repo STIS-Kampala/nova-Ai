@@ -71,8 +71,11 @@ def test_bad_key_message_never_reaches_user_or_log(shop, fake_ai, caplog):
 @pytest.mark.parametrize(
     ("status", "code", "expected"),
     [
+        (429, "credit_balance_exhausted", "ai_no_balance"),
+        (429, "project_spend_limit_exceeded", "ai_no_balance"),
         (429, "insufficient_quota", "ai_no_balance"),
         (429, "rate_limit_exceeded", "ai_busy"),
+        (429, "slow_down", "ai_busy"),
         (500, None, "ai_failed"),
         (400, "moderation_blocked", "ai_refused"),
     ],

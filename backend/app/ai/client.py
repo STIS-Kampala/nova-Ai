@@ -83,9 +83,10 @@ def _translate(error: Exception) -> AppError:
     if isinstance(error, (openai.AuthenticationError, openai.PermissionDeniedError)):
         return AppError(503, "ai_key_rejected", "The AI provider rejected this server's key")
     if isinstance(error, openai.RateLimitError):
-        if code == "insufficient_quota":
-            return AppError(503, "ai_no_balance", "The AI account has run out of balance")
-        return AppError(503, "ai_busy", "The AI service is busy, try again shortly")
+        if code in (None, "rate_limit_exceeded", "slow_down"):
+            return AppError(503, "ai_busy", "The AI service is busy, try again shortly")
+        # Every other code here is about money: no credit left, or a spending limit reached.
+        return AppError(503, "ai_no_balance", "The AI account is out of credit or at its limit")
     if isinstance(error, openai.APIConnectionError):
         return AppError(504, "ai_unreachable", "The AI service did not respond")
     if code in ("moderation_blocked", "content_policy_violation"):
